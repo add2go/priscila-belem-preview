@@ -135,7 +135,7 @@ if (reelMetrics.length && !reducedMotion.matches && 'IntersectionObserver' in wi
                 const eased = 1 - (1 - progress) ** 3;
                 for (const count of counts) {
                     const total = Number(count.dataset.reelCount);
-                    count.textContent = (count.dataset.prefix || '') + formatCount.format(Math.round(total * eased));
+                    count.textContent = (count.dataset.prefix || '') + formatCount.format(Math.round(total * eased)) + (count.dataset.suffix || '');
                 }
                 if (progress < 1)
                     requestAnimationFrame(frame);
