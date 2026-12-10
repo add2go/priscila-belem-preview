@@ -117,31 +117,3 @@ reelVideos.forEach((video) => {
         playButton.hidden = true;
     });
 });
-const reelMetrics = document.querySelectorAll('[data-reel-metrics]');
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-if (reelMetrics.length && !reducedMotion.matches && 'IntersectionObserver' in window) {
-    const formatCount = new Intl.NumberFormat(document.body.dataset.locale === 'pt' ? 'pt-BR' : 'en-CA');
-    const observer = new IntersectionObserver((entries) => {
-        for (const { isIntersecting, target } of entries) {
-            if (!isIntersecting)
-                continue;
-            observer.unobserve(target);
-            if (reducedMotion.matches)
-                continue;
-            const counts = Array.from(target.querySelectorAll('[data-reel-count]'));
-            const start = performance.now();
-            function frame(now) {
-                const progress = reducedMotion.matches ? 1 : Math.min((now - start) / 850, 1);
-                const eased = 1 - (1 - progress) ** 3;
-                for (const count of counts) {
-                    const total = Number(count.dataset.reelCount);
-                    count.textContent = (count.dataset.prefix || '') + formatCount.format(Math.round(total * eased)) + (count.dataset.suffix || '');
-                }
-                if (progress < 1)
-                    requestAnimationFrame(frame);
-            }
-            requestAnimationFrame(frame);
-        }
-    }, { threshold: 0.35 });
-    reelMetrics.forEach((metrics) => observer.observe(metrics));
-}
