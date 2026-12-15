@@ -170,3 +170,20 @@ reelVideos.forEach((video) => {
         playButton.hidden = true;
     });
 });
+const header = document.querySelector('.site-header');
+const toTop = document.querySelector('.to-top');
+const sectionLinks = [...document.querySelectorAll('#main-nav > a[href*="#"]:not(.button)')];
+function onScroll() {
+    header?.classList.toggle('is-scrolled', window.scrollY > 40);
+    toTop?.classList.toggle('is-visible', window.scrollY > window.innerHeight);
+    const line = window.innerHeight * 0.4;
+    sectionLinks.forEach((link) => {
+        const box = document.getElementById(link.hash.slice(1))?.getBoundingClientRect();
+        if (box && box.top <= line && box.bottom > line)
+            link.setAttribute('aria-current', 'true');
+        else
+            link.removeAttribute('aria-current');
+    });
+}
+window.addEventListener('scroll', onScroll, { passive: true });
+onScroll();
