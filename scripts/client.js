@@ -93,6 +93,59 @@ form?.addEventListener('submit', async (event) => {
     }
 });
 form?.addEventListener('input', () => { delete form.dataset.requestId; });
+if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+    const ease = 'cubic-bezier(.2,.8,.2,1)';
+    const onEnter = (el, run) => {
+        const observer = new IntersectionObserver(([entry]) => {
+            if (!entry.isIntersecting)
+                return;
+            observer.disconnect();
+            run();
+        }, { rootMargin: '0px 0px -12% 0px' });
+        observer.observe(el);
+    };
+    const below = (el) => el.getBoundingClientRect().top > window.innerHeight * 0.9;
+    const locale = document.body.dataset.locale === 'pt' ? 'pt-BR' : 'en-CA';
+    const format = new Intl.NumberFormat(locale);
+    document.querySelectorAll('[data-reel-count]').forEach((el) => {
+        const target = Number(el.dataset.reelCount);
+        if (!(target >= 10) || !below(el))
+            return;
+        const write = (n) => { el.textContent = (el.dataset.prefix || '') + format.format(n) + (el.dataset.suffix || ''); };
+        el.style.display = 'inline-block';
+        el.style.minWidth = `${el.offsetWidth}px`;
+        write(0);
+        onEnter(el, () => {
+            let start = 0;
+            const tick = (now) => {
+                start || (start = now);
+                const progress = Math.min((now - start) / 1400, 1);
+                write(Math.round(target * (1 - Math.pow(1 - progress, 4))));
+                if (progress < 1)
+                    requestAnimationFrame(tick);
+            };
+            requestAnimationFrame(tick);
+        });
+    });
+    const reveals = [
+        ['.proof-grid', '.proof-card', { opacity: 0, transform: 'translateY(32px)' }, 110],
+        ['.work-grid', '.work-card', { opacity: 0, transform: 'translateY(32px)' }, 90],
+        ['.service-list', '.editorial-icon', { opacity: 0, transform: 'scale(.6)' }, 140],
+        ['.services-section', '.services-photo img', { opacity: 0, transform: 'translateY(40px)' }, 0],
+        ['.process-grid', 'li', { opacity: 0, transform: 'translateX(-20px)' }, 160],
+    ];
+    reveals.forEach(([container, selector, from, step]) => {
+        const root = document.querySelector(container);
+        if (!root || !below(root))
+            return;
+        const animations = [...root.querySelectorAll(selector)].map((item, index) => {
+            const animation = item.animate([from, { opacity: 1, transform: 'none' }], { duration: 700, delay: index * step, easing: ease, fill: 'backwards' });
+            animation.pause();
+            return animation;
+        });
+        onEnter(root, () => animations.forEach((animation) => animation.play()));
+    });
+}
 const reelVideos = document.querySelectorAll('.reel-screen video');
 reelVideos.forEach((video) => {
     const playButton = video.parentElement?.querySelector('.reel-play');
